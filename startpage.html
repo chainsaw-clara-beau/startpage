@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Startpage v2.3r1</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            /* GitHub Dark 風 背景 */
+            --fg: #c9d1d9;
+            /* 文字色 */
+            --muted: #8b949e;
+            /* 補助文字色 */
+            --accent: #d3d3d3;
+            /* v2.3r1: オレンジに統一 */
+            scrollbar-gutter: stable both-edges;
+            /* スクロール安定化 */
+        }
+
+        html {
+            overflow-y: scroll;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans JP", "Apple Color Emoji", "Segoe UI Emoji";
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* ===== Header ===== */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: linear-gradient(to bottom, rgba(13, 17, 23, .9), rgba(13, 17, 23, .7) 60%, rgba(13, 17, 23, 0));
+            backdrop-filter: blur(4px);
+        }
+
+        .hdr {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+        }
+
+        .brand {
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        /* Search */
+        form.search {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            min-width: 320px;
+        }
+
+        .search input[type="text"] {
+            width: min(42vw, 520px);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            background: #0b0f14;
+            color: var(--fg);
+            outline: none;
+        }
+
+        .search input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 30%, transparent);
+        }
+
+        .btn {
+            appearance: none;
+            border: 1px solid #30363d;
+            background: #11161c;
+            color: var(--fg);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 25%, transparent) inset;
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #121212;
+        }
+
+        .btn.primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== Main grid ===== */
+        main {
+            padding-top: clamp(24px, 14vh, 240px);
+        }
+
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .tile {
+            width: 88px;
+            text-decoration: none;
+            color: inherit;
+            outline: none;
+        }
+
+        .tile:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-radius: 10px;
+        }
+
+        .bubble {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            margin: 0 auto;
+            border-radius: 999px;
+            background: #000;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+        }
+
+        .favicon {
+            display: block;
+            width: 28px;
+            height: 28px;
+        }
+
+        .fallback {
+            position: absolute;
+            inset: 0;
+            display: none;
+            place-items: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        /* v2.3r1: オーバーレイはバブル内に固定（はみ出し禁止） */
+        .overlay {
+            position: absolute;
+            right: 2px;
+            bottom: 2px;
+            display: none;
+            gap: 4px;
+        }
+
+        .tile:hover .overlay,
+        .tile:focus-within .overlay {
+            display: flex;
+        }
+
+        .overlay button {
+            appearance: none;
+            border: 0;
+            padding: 2px 4px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            background: #1c2128;
+            color: #c9d1d9;
+        }
+
+        .overlay button:hover {
+            background: var(--accent);
+            color: #111;
+        }
+
+        .label {
+            margin-top: 8px;
+            display: block;
+            text-align: center;
+            font-size: 12px;
+            color: var(--fg);
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            min-height: 32px;
+        }
+
+        /* Add tile */
+        .add-tile {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            width: 88px;
+            color: inherit;
+        }
+
+        .add-tile:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-radius: 10px;
+        }
+
+        .add-tile .bubble::after {
+            content: "+";
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* D&D visuals */
+        .dragging {
+            opacity: .5;
+        }
+
+        .drop-hint {
+            outline: 2px dashed var(--accent);
+            outline-offset: 4px;
+            border-radius: 12px;
+        }
+
+        /* Dialog (native <dialog>) */
+        dialog {
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            background: #0b0f14;
+            color: var(--fg);
+            padding: 16px;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .4);
+        }
+
+        .dialog-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            min-width: 280px;
+        }
+
+        .dialog-grid label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .dialog-grid input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            background: #0b0f14;
+            color: var(--fg);
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* Toast (simple) */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            background: #1c2128;
+            color: var(--fg);
+            border: 1px solid #30363d;
+            padding: 10px 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container hdr">
+            <div class="brand">Startpage</div>
+            <div class="spacer"></div>
+            <form class="search" action="https://www.google.com/search" method="GET" role="search"
+                aria-label="Google 検索">
+                <input id="q" name="q" type="text" autocomplete="off" placeholder="検索… ( / でフォーカス )" />
+                <button class="btn primary" type="submit" aria-label="検索">検索</button>
+            </form>
+            <div class="spacer"></div>
+            <div class="toolbar" role="toolbar" aria-label="操作">
+                <button id="btn-add" class="btn" type="button" aria-label="追加">＋追加</button>
+                <button id="btn-export" class="btn" type="button" aria-label="エクスポート">エクスポート</button>
+                <button id="btn-import" class="btn" type="button" aria-label="インポート">インポート</button>
+                <button id="btn-reset" class="btn" type="button" aria-label="初期化">初期化</button>
+                <input id="file-input" type="file" accept="application/json" hidden />
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="grid" class="grid" aria-live="polite" aria-busy="false"></div>
+        </div>
+    </main>
+
+    <!-- Add/Edit dialog -->
+    <dialog id="link-dialog">
+        <form method="dialog" class="dialog-grid" id="dialog-form">
+            <input type="hidden" id="dlg-index" />
+            <div>
+                <label for="dlg-title">表示名</label>
+                <input id="dlg-title" required maxlength="80" />
+            </div>
+            <div>
+                <label for="dlg-url">URL</label>
+                <input id="dlg-url" required placeholder="https://example.com" />
+            </div>
+            <div>
+                <label for="dlg-icon">アイコン URL（任意）</label>
+                <input id="dlg-icon" placeholder="https://…/favicon.png" />
+            </div>
+            <div class="dialog-actions">
+                <button class="btn" value="cancel" type="submit">キャンセル</button>
+                <button class="btn primary" id="dlg-ok" value="default" type="submit">保存</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (() => {
+            'use strict';
+            /*** ===== Constants & utilities ===== */
+            const STORAGE_KEY = 'startpage:v2';
+            const JSON_URL = './startpage-sites.json';
+            const grid = document.getElementById('grid');
+            const toastEl = document.getElementById('toast');
+
+            /** Default data (used when LS empty & JSON fetch失敗) */
+            const DEFAULT_DATA = {
+                links: [
+                    { title: 'Netflix', url: 'https://www.netflix.com' },
+                    { title: 'Google News (For You)', url: 'https://news.google.com/foryou?hl=en-US&gl=US&ceid=US%3Aen' },
+                    { title: 'Reddit', url: 'https://www.reddit.com' },
+                    { title: 'Crunchyroll', url: 'https://www.crunchyroll.com' },
+                    { title: 'Disney+', url: 'https://www.disneyplus.com/ja-jp/home' }
+                ]
+            };
+
+            /** Schema-lite validation */
+            function isValidData(data) {
+                if (!data || typeof data !== 'object' || !Array.isArray(data.links)) return false;
+                return data.links.every(x => x && typeof x.title === 'string' && x.title.trim() && typeof x.url === 'string' && /^https?:\/\//i.test(x.url));
+            }
+
+            function showToast(msg, ms = 2200) {
+                toastEl.textContent = msg; toastEl.classList.add('show');
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => toastEl.classList.remove('show'), ms);
+            }
+
+            function save(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+            function loadFromStorage() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } }
+
+            async function loadData() {
+                const ls = loadFromStorage();
+                if (isValidData(ls)) return ls;
+                try {
+                    const res = await fetch(JSON_URL, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const json = await res.json();
+                    if (isValidData(json)) { return json; }
+                    console.warn('JSON schema invalid, using DEFAULT');
+                } catch (e) {
+                    console.warn('Fetch failed, using DEFAULT', e);
+                }
+                return structuredClone(DEFAULT_DATA);
+            }
+
+            /** URL helpers */
+            function normalizeUrl(s) {
+                let str = String(s).trim();
+                if (!str) throw new Error('URL が空です');
+                // 自動 https 付与（スキーム省略時）
+                if (!/^\w+:\/\//.test(str)) str = 'https://' + str;
+                const u = new URL(str);
+                if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('http(s) のみ許可');
+                return u.toString();
+            }
+
+            function computeIcon(link) {
+                if (link.icon && /^https?:\/\//i.test(link.icon)) return link.icon;
+                try {
+                    const host = new URL(link.url).hostname;
+                    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+                } catch { return ''; }
+            }
+
+            /*** ===== Rendering ===== */
+            let DATA = { links: [] };
+
+            function render() {
+                grid.setAttribute('aria-busy', 'true');
+                grid.innerHTML = '';
+
+                DATA.links.forEach((link, index) => {
+                    const tile = document.createElement('a');
+                    tile.className = 'tile';
+                    tile.href = link.url; tile.target = '_blank'; tile.rel = 'noopener';
+                    tile.draggable = true; tile.setAttribute('role', 'link');
+                    tile.setAttribute('aria-label', link.title);
+
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+
+                    const img = document.createElement('img');
+                    img.className = 'favicon';
+                    img.referrerPolicy = 'no-referrer';
+                    const fallback = document.createElement('div');
+                    fallback.className = 'fallback';
+                    fallback.style.display = 'none'; // v2.3: 既定で非表示
+                    fallback.style.placeItems = 'center';
+                    fallback.textContent = (link.title || '?').trim().charAt(0).toUpperCase();
+
+                    const src = computeIcon(link);
+                    if (src) img.src = src;
+
+                    img.addEventListener('load', () => { fallback.style.display = 'none'; }, { once: true });
+                    img.addEventListener('error', () => {
+                        img.style.display = 'none';
+                        fallback.style.display = 'grid';
+                    }, { once: true });
+
+                    bubble.append(img, fallback);
+
+                    // Overlay controls (inside bubble, no overflow)
+                    const ov = document.createElement('div');
+                    ov.className = 'overlay';
+                    const btnEdit = document.createElement('button'); btnEdit.type = 'button'; btnEdit.title = '編集'; btnEdit.setAttribute('aria-label', '編集'); btnEdit.textContent = '✎';
+                    const btnDel = document.createElement('button'); btnDel.type = 'button'; btnDel.title = '削除'; btnDel.setAttribute('aria-label', '削除'); btnDel.textContent = '🗑';
+                    ov.append(btnEdit, btnDel);
+                    bubble.appendChild(ov);
+
+                    const label = document.createElement('span');
+                    label.className = 'label';
+                    label.textContent = link.title;
+
+                    tile.append(bubble, label);
+                    grid.appendChild(tile);
+
+                    // Edit/Delete handlers
+                    btnEdit.addEventListener('click', (ev) => { ev.preventDefault(); openDialog(index); });
+                    btnDel.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        if (confirm(`『${link.title}』を削除しますか？`)) {
+                            DATA.links.splice(index, 1); save(DATA); render(); showToast('削除しました');
+                        }
+                    });
+
+                    // DnD
+                    attachDnD(tile, index);
+                });
+
+                // "+" add tile (always last)
+                const addTile = document.createElement('button');
+                addTile.className = 'add-tile'; addTile.type = 'button'; addTile.setAttribute('aria-label', '追加');
+                const b = document.createElement('div'); b.className = 'bubble'; addTile.appendChild(b);
+                const lb = document.createElement('span'); lb.className = 'label'; lb.textContent = '追加'; addTile.appendChild(lb);
+                addTile.addEventListener('click', () => openDialog());
+                grid.appendChild(addTile);
+
+                grid.setAttribute('aria-busy', 'false');
+            }
+
+            /*** ===== DnD ===== */
+            let dragIndex = null; let cancelDrag = false;
+
+            function attachDnD(tile, index) {
+                tile.addEventListener('dragstart', (e) => {
+                    dragIndex = index; cancelDrag = false; tile.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    // Set a minimal drag image to avoid large ghost jump
+                    const crt = document.createElement('div'); crt.style.width = '1px'; crt.style.height = '1px'; document.body.appendChild(crt); e.dataTransfer.setDragImage(crt, 0, 0); setTimeout(() => document.body.removeChild(crt), 0);
+                });
+                tile.addEventListener('dragend', () => { dragIndex = null; tile.classList.remove('dragging'); clearDropHints(); });
+
+                tile.addEventListener('dragover', (e) => {
+                    if (dragIndex === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+                    clearDropHints(); tile.classList.add('drop-hint');
+                    edgeAutoScroll(e.clientY);
+                });
+
+                tile.addEventListener('dragleave', () => { tile.classList.remove('drop-hint'); });
+
+                tile.addEventListener('drop', (e) => {
+                    e.preventDefault(); tile.classList.remove('drop-hint');
+                    if (cancelDrag || dragIndex === null) return; // Esc キャンセル
+                    const targetIndex = index;
+                    if (targetIndex === dragIndex) return;
+                    const item = DATA.links.splice(dragIndex, 1)[0];
+                    const insertIndex = targetIndex > dragIndex ? targetIndex : targetIndex; // before target
+                    DATA.links.splice(insertIndex, 0, item);
+                    save(DATA); render();
+                });
+            }
+
+            function clearDropHints() { grid.querySelectorAll('.drop-hint').forEach(el => el.classList.remove('drop-hint')); }
+
+            function edgeAutoScroll(clientY) {
+                const pad = 60;
+                if (clientY < pad) window.scrollBy({ top: -20, behavior: 'smooth' });
+                else if (clientY > (window.innerHeight - pad)) window.scrollBy({ top: 20, behavior: 'smooth' });
+            }
+
+            // Esc to cancel DnD
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && dragIndex !== null) { cancelDrag = true; clearDropHints(); showToast('ドラッグをキャンセル'); }
+            });
+
+            /*** ===== Dialog (Add/Edit) ===== */
+            const dlg = document.getElementById('link-dialog');
+            const dlgIdx = document.getElementById('dlg-index');
+            const dlgTitle = document.getElementById('dlg-title');
+            const dlgUrl = document.getElementById('dlg-url');
+            const dlgIcon = document.getElementById('dlg-icon');
+            const dlgForm = document.getElementById('dialog-form');
+
+            function openDialog(index) {
+                dlgForm.reset();
+                dlgIdx.value = (typeof index === 'number') ? String(index) : '';
+                if (typeof index === 'number') {
+                    const L = DATA.links[index];
+                    dlgTitle.value = L.title || '';
+                    dlgUrl.value = L.url || '';
+                    dlgIcon.value = L.icon || '';
+                }
+                if (typeof dlg.showModal === 'function') dlg.showModal(); else alert('このブラウザは <dialog> をサポートしていません');
+            }
+
+            dlgForm.addEventListener('submit', (e) => {
+                // <dialog> のデフォルト挙動: value="cancel" でも submit 発火するため、OK ボタンのみ保存
+                const isOk = (document.activeElement && (document.activeElement.id === 'dlg-ok'));
+                if (!isOk) return; // cancel
+                e.preventDefault();
+                try {
+                    const title = dlgTitle.value.trim(); if (!title) throw new Error('表示名は必須です');
+                    const url = normalizeUrl(dlgUrl.value);
+                    const icon = dlgIcon.value.trim(); if (icon && !/^https?:\/\//i.test(icon)) throw new Error('アイコン URL は http(s) のみ');
+                    const item = { title, url }; if (icon) item.icon = icon;
+                    const idx = dlgIdx.value ? parseInt(dlgIdx.value, 10) : -1;
+                    if (idx >= 0) { DATA.links[idx] = item; }
+                    else { DATA.links.push(item); }
+                    save(DATA); render(); dlg.close(); showToast('保存しました');
+                } catch (err) { showToast(err.message || String(err)); }
+            });
+
+            /*** ===== Toolbar ===== */
+            document.getElementById('btn-add').addEventListener('click', () => openDialog());
+
+            document.getElementById('btn-export').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(DATA, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'startpage-sites.json'; a.click(); URL.revokeObjectURL(a.href);
+            });
+
+            const fileInput = document.getElementById('file-input');
+            document.getElementById('btn-import').addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', async () => {
+                const file = fileInput.files?.[0]; if (!file) return;
+                try {
+                    const text = await file.text(); const json = JSON.parse(text);
+                    if (!isValidData(json)) throw new Error('v2 JSON スキーマではありません');
+                    DATA = json; save(DATA); render(); showToast('インポートしました');
+                } catch (e) { showToast('インポート失敗: ' + (e.message || e)); }
+                finally { fileInput.value = ''; }
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', async () => {
+                if (!confirm('ローカルの保存データを初期化しますか？')) return;
+                localStorage.removeItem(STORAGE_KEY);
+                // 再読込で JSON を再取得（失敗時は DEFAULT）
+                location.reload();
+            });
+
+            /*** ===== Keyboard shortcuts ===== */
+            const q = document.getElementById('q');
+            document.addEventListener('keydown', (e) => {
+                if (e.isComposing) return; // IME
+                const tag = (e.target && e.target.tagName) || '';
+                if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    e.preventDefault(); q.focus(); q.select();
+                }
+            });
+
+            /*** ===== Boot ===== */
+            (async function init() { DATA = await loadData(); save(DATA); render(); })();
+        })();
+    </script>
+</body>
+
+</html>

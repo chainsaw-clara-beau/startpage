@@ -1,0 +1,17 @@
+{
+  "sections": [
+    {
+      "name": "Favorites",
+      "links": [
+        { "t": "Netflix", "u": "https://www.netflix.com" },
+        {
+          "t": "Google News (For You)",
+          "u": "https://news.google.com/foryou?hl=en-US&gl=US&ceid=US%3Aen"
+        },
+        { "t": "Reddit", "u": "https://www.reddit.com" },
+        { "t": "Crunchyroll", "u": "https://www.crunchyroll.com" },
+        { "t": "Disney+", "u": "https://www.disneyplus.com/ja-jp/home" }
+      ]
+    }
+  ]
+}
